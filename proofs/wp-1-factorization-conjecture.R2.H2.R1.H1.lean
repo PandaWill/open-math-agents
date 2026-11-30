@@ -102,6 +102,7 @@ lemma sum_pcnt (P : V → Finset (Fin n)) (S : Finset V) (hh : ∀ u ∉ S, (P u
     simp only [Finset.mem_filter] at hu hu'
     exact hne (Finset.singleton_inj.1 (hu.2.symm.trans hu'.2))
 
+omit [Fintype V] [DecidableEq V] in
 /-- double counting the needs -/
 lemma sum_acnt (F : SimpleGraph V) [DecidableRel F.Adj] (P : V → Finset (Fin n)) (S : Finset V)
     (c : V → V → Fin n) : ∑ γ, acnt F P S c γ = ∑ v ∈ S, (need F P S c v).card := by
@@ -126,23 +127,28 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
 def upd (c : V → V → Fin n) (u : V) (g : V → Fin n) : V → V → Fin n :=
   fun x y => if x = u then g y else if y = u then g x else c x y
 
+omit [Fintype V] in
 lemma upd_symm {c : V → V → Fin n} (hs : ∀ x y, c x y = c y x) (u : V) (g : V → Fin n) :
     ∀ x y, upd c u g x y = upd c u g y x := by
   intro x y
   unfold upd
   by_cases hx : x = u <;> by_cases hy : y = u <;> simp [hx, hy, hs x y]
 
+omit [Fintype V] in
 lemma upd_of_ne {c : V → V → Fin n} {u x y : V} {g : V → Fin n} (hx : x ≠ u) (hy : y ≠ u) :
     upd c u g x y = c x y := by
   simp [upd, hx, hy]
 
+omit [Fintype V] in
 lemma upd_left (c : V → V → Fin n) (u y : V) (g : V → Fin n) : upd c u g u y = g y := by
   simp [upd]
 
+omit [Fintype V] in
 lemma upd_right (c : V → V → Fin n) {u x : V} (g : V → Fin n) (hx : x ≠ u) :
     upd c u g x u = g x := by
   simp [upd, hx]
 
+omit [Fintype V] in
 lemma seen_upd_of_mem (F : SimpleGraph V) [DecidableRel F.Adj] {S : Finset V} {c : V → V → Fin n}
     {u v : V} (g : V → Fin n) (hu : u ∉ S) (hv : v ∈ S) (hadj : F.Adj v u) :
     seen F (insert u S) (upd c u g) v = insert (g v) (seen F S c v) := by
@@ -154,6 +160,7 @@ lemma seen_upd_of_mem (F : SimpleGraph V) [DecidableRel F.Adj] {S : Finset V} {c
   have hwS : w ∈ S := (Finset.mem_filter.1 hw).1
   exact upd_of_ne hvu (fun h => hu (h ▸ hwS))
 
+omit [Fintype V] in
 lemma seen_upd_self (F : SimpleGraph V) [DecidableRel F.Adj] {S : Finset V} {c : V → V → Fin n}
     {u : V} (g : V → Fin n) (hadj : ∀ w ∈ S, F.Adj u w) :
     seen F (insert u S) (upd c u g) u = S.image g := by
@@ -162,6 +169,7 @@ lemma seen_upd_self (F : SimpleGraph V) [DecidableRel F.Adj] {S : Finset V} {c :
   rw [Finset.filter_true_of_mem hadj]
   exact Finset.image_congr fun w _ => upd_left c u w g
 
+omit [Fintype V] in
 lemma need_upd_of_mem (F : SimpleGraph V) [DecidableRel F.Adj] (P : V → Finset (Fin n))
     {S : Finset V} {c : V → V → Fin n} {u v : V} (g : V → Fin n) (hu : u ∉ S) (hv : v ∈ S)
     (hadj : F.Adj v u) :
@@ -170,6 +178,7 @@ lemma need_upd_of_mem (F : SimpleGraph V) [DecidableRel F.Adj] (P : V → Finset
   rw [seen_upd_of_mem F g hu hv hadj]
   ext γ; simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_erase]; tauto
 
+omit [Fintype V] in
 lemma need_upd_self (F : SimpleGraph V) [DecidableRel F.Adj] (P : V → Finset (Fin n))
     {S : Finset V} {c : V → V → Fin n} {u : V} (g : V → Fin n) (hadj : ∀ w ∈ S, F.Adj u w) :
     need F P (insert u S) (upd c u g) u = (univ \ P u) \ S.image g := by
@@ -192,6 +201,7 @@ namespace TwoClique
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
 
+omit [Fintype V] in
 lemma acnt_upd (F : SimpleGraph V) [DecidableRel F.Adj] (P : V → Finset (Fin n)) {S : Finset V}
     {c : V → V → Fin n} {u : V} (g : V → Fin n) (hu : u ∉ S) (hadjv : ∀ v ∈ S, F.Adj v u)
     (hadju : ∀ w ∈ S, F.Adj u w) (γ : Fin n) :
@@ -219,6 +229,7 @@ lemma pcnt_insert (P : V → Finset (Fin n)) {S : Finset V} {u : V} (hu : u ∉ 
     omega
   · rw [Finset.erase_eq_of_notMem (s := Sᶜ.filter (fun x => P x = {γ})) (fun h' => h (Finset.mem_filter.1 h').2)]; simp
 
+omit [Fintype V] in
 lemma card_filter_erase_hit (F : SimpleGraph V) [DecidableRel F.Adj] (P : V → Finset (Fin n))
     {S : Finset V} {c : V → V → Fin n} (g : V → Fin n)
     (hinj : ∀ v ∈ S, ∀ w ∈ S, g v = g w → v = w) {v0 : V} (hv0 : v0 ∈ S)
@@ -236,6 +247,7 @@ lemma card_filter_erase_hit (F : SimpleGraph V) [DecidableRel F.Adj] (P : V → 
       exact ⟨hv, fun h => hne (hinj v hv v0 hv0 h.symm), hm⟩
   rw [this, Finset.card_erase_add_one (Finset.mem_filter.2 ⟨hv0, hneed⟩)]
 
+omit [Fintype V] [DecidableEq V] in
 lemma card_filter_erase_miss (F : SimpleGraph V) [DecidableRel F.Adj] (P : V → Finset (Fin n))
     {S : Finset V} {c : V → V → Fin n} (g : V → Fin n) {γ : Fin n} (hγ : γ ∉ S.image g) :
     (S.filter (fun v => γ ∈ (need F P S c v).erase (g v))).card = acnt F P S c γ := by
@@ -367,6 +379,7 @@ def nd (G : SimpleGraph W) [DecidableRel G.Adj] (S : Finset W) (x : W) : ℕ :=
 /-- twice the number of non-edges inside `S` -/
 def NS (G : SimpleGraph W) [DecidableRel G.Adj] (S : Finset W) : ℕ := ∑ x ∈ S, nd G S x
 
+omit [Fintype W] in
 lemma side_deg (G : SimpleGraph W) [DecidableRel G.Adj] {S : Finset W} {x : W} (hx : x ∈ S) :
     (S.filter (G.Adj x)).card + nd G S x + 1 = S.card := by
   unfold nd
@@ -419,6 +432,7 @@ lemma NS_even (G : SimpleGraph W) [DecidableRel G.Adj] (S : Finset W) : Even (NS
   rw [Finset.sum_ite_mem, Finset.univ_inter] at this
   unfold NS; rw [this]; exact even_two_mul _
 
+omit [Fintype W] in
 lemma nd_le_half (G : SimpleGraph W) [DecidableRel G.Adj] {S : Finset W} {x : W} (hx : x ∈ S) :
     2 * nd G S x ≤ NS G S := by
   unfold NS
@@ -440,6 +454,7 @@ lemma nd_le_half (G : SimpleGraph W) [DecidableRel G.Adj] {S : Finset W} {x : W}
     _ = ∑ y ∈ insert x R, nd G S y := by rw [Finset.sum_insert hxR]
     _ ≤ ∑ y ∈ S, nd G S y := Finset.sum_le_sum_of_subset (Finset.insert_subset hx hR)
 
+omit [Fintype W] in
 lemma touched_le (G : SimpleGraph W) [DecidableRel G.Adj] (S : Finset W) :
     (S.filter (fun x => 0 < nd G S x)).card ≤ NS G S := by
   unfold NS
@@ -517,6 +532,7 @@ lemma card_cross_eq' (G : SimpleGraph W) [DecidableRel G.Adj] (A : Finset W) :
   refine Finset.sum_congr rfl fun a _ => ?_
   simp only [G.adj_comm]
 
+omit [Fintype W] [DecidableEq W] in
 lemma card_filter_subtype (S : Finset W) (p : W → Prop) [DecidablePred p] :
     (univ.filter (fun y : {x // x ∈ S} => p y.1)).card = (S.filter p).card := by
   rw [← Finset.card_map (Function.Embedding.subtype _)]
@@ -1058,24 +1074,28 @@ lemma edge_at_right_avoiding {E : Finset (α × β)} {H : ℕ} (hpos : 0 < H) {b
   rw [Finset.mem_singleton] at this
   exact hH hH1 (this ▸ (Finset.mem_filter.1 hp).1)
 
+omit [DecidableEq α] in
 lemma two_le_dR {E : Finset (α × β)} {p p' : α × β} (hp : p ∈ E) (hp' : p' ∈ E) (h2 : p.2 = p'.2)
     (hne : p.1 ≠ p'.1) : 2 ≤ dR E p.2 := by
   unfold dR
   refine Finset.one_lt_card.2 ⟨p, Finset.mem_filter.2 ⟨hp, rfl⟩, p',
     Finset.mem_filter.2 ⟨hp', h2.symm⟩, fun h => hne (h ▸ rfl)⟩
 
+omit [DecidableEq β] in
 lemma two_le_dL {E : Finset (α × β)} {p p' : α × β} (hp : p ∈ E) (hp' : p' ∈ E) (h1 : p.1 = p'.1)
     (hne : p.2 ≠ p'.2) : 2 ≤ dL E p.1 := by
   unfold dL
   refine Finset.one_lt_card.2 ⟨p, Finset.mem_filter.2 ⟨hp, rfl⟩, p',
     Finset.mem_filter.2 ⟨hp', h1.symm⟩, fun h => hne (h ▸ rfl)⟩
 
+omit [DecidableEq β] in
 lemma exists_edge_at_left {E : Finset (α × β)} {H : ℕ} (hpos : 0 < H) {a : α} (ha : dL E a = H) :
     ∃ p ∈ E, p.1 = a := by
   unfold dL at ha
   obtain ⟨p, hp⟩ := Finset.card_pos.1 (by omega : 0 < (E.filter (fun p => p.1 = a)).card)
   exact ⟨p, (Finset.mem_filter.1 hp).1, (Finset.mem_filter.1 hp).2⟩
 
+omit [DecidableEq α] in
 lemma exists_edge_at_right {E : Finset (α × β)} {H : ℕ} (hpos : 0 < H) {b : β} (hb : dR E b = H) :
     ∃ p ∈ E, p.2 = b := by
   unfold dR at hb
@@ -1365,7 +1385,7 @@ theorem side_applyE (G : SimpleGraph W) [DecidableRel G.Adj] {q : ℕ} (hev : Ev
     { Adj := fun x y => G.Adj x.1 y.1
       symm := ⟨fun x y h => h.symm⟩
       loopless := ⟨fun x h => G.irrefl h⟩ }
-  letI : DecidableRel F.Adj := fun x y => inferInstanceAs (Decidable (G.Adj x.1 y.1))
+  let _ : DecidableRel F.Adj := fun x y => inferInstanceAs (Decidable (G.Adj x.1 y.1))
   let P : V → Finset (Fin q) := fun x => (Sᶜ.filter (G.Adj x.1)).image (χ x.1)
   have hFdeg : ∀ x : V, F.degree x = (S.filter (G.Adj x.1)).card := by
     intro x
